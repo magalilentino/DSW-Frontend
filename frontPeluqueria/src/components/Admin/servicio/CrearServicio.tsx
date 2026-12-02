@@ -3,15 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import "../../../styles/Admin.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-export interface NuevoServicio {
-  nombreServicio: string;
-  descripcion: string;
-  cantTurnos: number;
-  precio: number;
-  activo: boolean;
-  requiereTono: boolean;
-}
+import type { NuevoServicio } from "../../../types/models";
 
 const formatDuration = (cantTurnos: number): string => {
   const totalMinutes = cantTurnos * 45;

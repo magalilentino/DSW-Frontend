@@ -3,18 +3,17 @@ import "../styles/Reservas.css";
 import Footer from "../components/general/Footer.tsx";
 import Reservas from "../components/reserve/Reservas.tsx";
 import Precio from "../components/reserve/Precio.tsx";
-import type { ServicioItem } from "../components/home/Servicio.tsx";
-import type { PeluqueroItem } from "../components/home/Peluqueros.tsx";
 import { apiFetch } from "../shared/apiFetch.ts";
+import type { Servicio, Peluquero } from "../types/models";
 
 function Reserve() {
   const [step, setStep] = useState(1);
-  const [servicios, setServicios] = useState<ServicioItem[]>([]);
+  const [servicios, setServicios] = useState<Servicio[]>([]);
   const [serviciosSeleccionados, setServiciosSeleccionados] = useState<
-    ServicioItem[]
+    Servicio[]
   >([]);
   const [peluqueroSeleccionado, setPeluqueroSeleccionado] =
-    useState<PeluqueroItem | null>(null);
+    useState<Peluquero | null>(null);
   const [bloquesSeleccionados, setBloquesSeleccionados] = useState<
     { inicio: string; fin: string }[]
   >([]);

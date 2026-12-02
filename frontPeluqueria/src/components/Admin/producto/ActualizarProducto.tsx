@@ -3,24 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import "../../../styles/Admin.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface ProdMar {
-  idPM: number;
-  marca: {
-    idMarca: number;
-    nombre: string;
-  };
-}
-
-interface Marca {
-  idMarca: number;
-  nombre: string;
-}
-
-interface Categoria {
-  idCategoria: number;
-  nombreCategoria: string;
-}
+import type { Categoria, Marca, ProdMar } from "../../../types/models";
 
 export default function ActualizarProducto() {
   const { idProducto } = useParams();
@@ -81,7 +64,15 @@ export default function ActualizarProducto() {
           body: JSON.stringify(payload),
         },
       );
+    } catch (err: any) {
+      setError(err.message);
+      setLoading(false);
+      return;
+    }
 
+    // Los datos del producto ya se guardaron: si falla la sincronización de marcas,
+    // se avisa qué parte quedó pendiente para que se pueda reintentar solo esa.
+    try {
       const data2 = await apiFetch(`/prodMar/sincronizarProdMar/${idProducto}`,
         {
           method: "PUT",
@@ -92,7 +83,10 @@ export default function ActualizarProducto() {
       setSuccess(data2.message);
       setTimeout(() => navigate("/producto"), 1500);
     } catch (err: any) {
-      setError(err.message);
+      setError(
+        `Se guardaron la descripción y la categoría, pero no se pudieron actualizar las marcas (${err.message}). ` +
+          "Volvé a guardar para reintentar.",
+      );
     } finally {
       setLoading(false);
     }

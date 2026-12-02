@@ -2,17 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Tono {
-  idTono: number;
-  nombre: string;
-  formulas: Formula[];
-  activo: boolean;
-}
-
-interface Formula {
-  idFormula: number;
-}
+import type { Tono } from "../../../types/models";
 
 export default function TonoPage() {
   const [tonos, setTonos] = useState<Tono[]>([]);

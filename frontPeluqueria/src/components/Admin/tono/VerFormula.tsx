@@ -2,15 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Formula {
-  idFormula: number;
-  cantidad: number;
-  prodMar: {
-    producto: { descripcion: string };
-    marca: { nombre: string };
-  };
-}
+import type { Formula } from "../../../types/models";
 
 export default function VerFormulasTono() {
   const { idTono } = useParams();

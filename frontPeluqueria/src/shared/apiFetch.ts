@@ -1,29 +1,55 @@
 import { API_URL } from "./config";
+import { clearSession, getToken } from "./session";
 
-export const apiFetch = async (url: string, options: RequestInit = {}) => {
-    const token = localStorage.getItem("token");
-    const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json",
-        ...options.headers,
-    };
+// Error de una respuesta no exitosa de la API. Conserva el status y el body completo,
+// para que cada pantalla pueda manejar casos particulares (por ejemplo un 409 con datos).
+export class ApiError extends Error {
+  readonly status: number;
+  readonly data: any;
 
-    const res = await fetch(`${API_URL}${url}`, {
-        ...options,
-        headers,
-    });
+  constructor(status: number, data: any) {
+    super(data?.mensaje || data?.message || data?.error || "Error en la petición");
+    this.name = "ApiError";
+    this.status = status;
+    this.data = data;
+  }
+}
 
-    if (res.status === 401 || res.status === 403) {
-        localStorage.clear();
-        alert("Tu sesión ha expirado o no tienes permisos. Por favor, vuelve a iniciar sesión.");
-        window.location.href = "/auth?mode=login";
-        throw new Error("Sesión expirada");
-    }
+interface ApiFetchConfig {
+  // false para endpoints públicos (login, registro): no se envía el token y un 401
+  // no se interpreta como sesión vencida.
+  auth?: boolean;
+}
 
-    if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.mensaje || errorData.message || "Error en la petición");
-    }
+export const apiFetch = async (
+  url: string,
+  options: RequestInit = {},
+  { auth = true }: ApiFetchConfig = {},
+) => {
+  const token = auth ? getToken() : null;
 
-    return res.json();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers as Record<string, string>),
+  };
+
+  const res = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers,
+  });
+
+  if (token && (res.status === 401 || res.status === 403)) {
+    clearSession();
+    alert("Tu sesión ha expirado o no tienes permisos. Por favor, vuelve a iniciar sesión.");
+    window.location.href = "/auth?mode=login";
+    throw new ApiError(res.status, { message: "Sesión expirada" });
+  }
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, errorData);
+  }
+
+  return res.json();
 };

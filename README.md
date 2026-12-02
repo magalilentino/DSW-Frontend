@@ -103,10 +103,15 @@ La sesión dura 2 horas. Al vencer, la aplicación avisa y vuelve a la pantalla 
 pnpm test
 ```
 
-Prueban el componente de alta de servicio
-([`CrearServicio.test.tsx`](frontPeluqueria/src/components/Admin/servicio/CrearServicio.test.tsx)):
-que muestre un error si faltan datos obligatorios y que envíe el formulario cuando los datos son
-válidos. No necesitan el backend.
+No necesitan el backend. Prueban:
+
+- El componente de alta de servicio
+  ([`CrearServicio.test.tsx`](frontPeluqueria/src/components/Admin/servicio/CrearServicio.test.tsx)):
+  que muestre un error si faltan datos obligatorios y que envíe el formulario cuando son válidos.
+- El servicio de llamadas a la API ([`apiFetch.test.ts`](frontPeluqueria/src/shared/apiFetch.test.ts)):
+  el envío del token, el manejo de errores y el cierre de sesión cuando vence.
+- La autenticación ([`AuthContext.test.tsx`](frontPeluqueria/src/components/general/AuthContext.test.tsx)):
+  que el usuario y su rol se obtengan del token y no de datos editables en el navegador.
 
 ### End-to-end
 

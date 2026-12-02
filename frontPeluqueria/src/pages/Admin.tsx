@@ -6,15 +6,7 @@ import { Link } from "react-router-dom";
 import Foto3 from "../assets/foto3.avif";
 import { useAuth } from "../components/general/AuthContext";
 import { apiFetch } from "../shared/apiFetch.ts";
-
-interface Persona {
-  nombre: string;
-  apellido: string;
-  dni: string;
-  email: string;
-  telefono: string;
-  type: string;
-}
+import type { Persona } from "../types/models";
 
 interface Subsection {
   label: string;

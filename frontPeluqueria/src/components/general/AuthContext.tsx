@@ -1,77 +1,93 @@
-import { createContext, useContext, useState } from "react"; // 🚨 Quitamos 'useEffect' de aquí
+import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { jwtDecode } from "jwt-decode";
+import { apiFetch } from "../../shared/apiFetch";
+import { clearSession, getToken, saveToken } from "../../shared/session";
+import type { Persona, TipoPersona } from "../../types/models";
 
-interface AuthData {
+// Usuario de la sesión. Se obtiene siempre del payload del token: el rol y el id no se
+// guardan por separado, así que no se pueden alterar editando localStorage.
+export interface AuthData {
   token: string;
-  type: string;
+  type: TipoPersona;
   nombre: string;
   idPersona: number;
 }
 
+// Datos que el backend firma dentro del JWT.
+interface TokenPayload {
+  id: number;
+  type: TipoPersona;
+  nombre: string;
+  exp: number; // vencimiento, en segundos
+}
+
+export type DatosRegistro = Omit<Persona, "idPersona" | "type"> & { clave: string };
+
 interface AuthContextType {
   user: AuthData | null;
-  login: (data: AuthData) => void;
+  login: (email: string, clave: string) => Promise<AuthData>;
+  register: (datos: DatosRegistro) => Promise<void>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Devuelve el usuario contenido en el token, o null si el token es inválido o venció.
+export function usuarioDesdeToken(token: string | null): AuthData | null {
+  if (!token) return null;
+  try {
+    const payload = jwtDecode<TokenPayload>(token);
+    if (payload.exp < Date.now() / 1000) return null;
+    return {
+      token,
+      type: payload.type,
+      nombre: payload.nombre,
+      idPersona: payload.id,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  
-  // 🚨 CAMBIO CLAVE: Pasamos una función inicializadora al useState
-  // Esto se ejecuta de forma síncrona en el "segundo cero", ganándole a las rutas protegidas.
+  // Se inicializa de forma síncrona, antes de que se evalúen las rutas protegidas.
   const [user, setUser] = useState<AuthData | null>(() => {
-    const token = localStorage.getItem("token");
-    const type = localStorage.getItem("type");
-    const nombre = localStorage.getItem("nombre");
-    const idPersona = localStorage.getItem("idPersona");
-
-    if (token && type && nombre && idPersona) {
-      try {
-        const decodedToken: any = jwtDecode(token);
-        const tiempoActual = Date.now() / 1000; // Tiempo actual en segundos
-
-        if (decodedToken.exp < tiempoActual) {
-          console.warn("Sesión expirada detectada al cargar la página");
-          localStorage.clear();
-          return null; // El estado inicial será null
-        } else {
-          // ⭐ El token sigue siendo válido, devolvemos el objeto directamente
-          // para que el estado inicial contenga al usuario desde el primer milisegundo
-          return {
-            token,
-            type,
-            nombre,
-            idPersona: Number(idPersona),
-          };
-        }
-      } catch (error) {
-        console.error("Token inválido", error);
-        localStorage.clear();
-        return null;
-      }
-    }
-    return null; // Si no hay nada en el storage, arranca en null
+    const usuario = usuarioDesdeToken(getToken());
+    if (!usuario) clearSession();
+    return usuario;
   });
 
-  // 🚨 EL useEffect QUE TENÍAS ACÁ SE ELIMINÓ POR COMPLETO
+  const login = async (email: string, clave: string) => {
+    const data = await apiFetch(
+      "/persona/login",
+      { method: "POST", body: JSON.stringify({ email, clave }) },
+      { auth: false },
+    );
 
-  const login = (data: AuthData) => {
-    setUser(data);
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("type", data.type);
-    localStorage.setItem("nombre", data.nombre);
-    localStorage.setItem("idPersona", String(data.idPersona));
+    const usuario = usuarioDesdeToken(data.token);
+    if (!usuario) throw new Error("El servidor devolvió un token inválido.");
+
+    saveToken(data.token);
+    setUser(usuario);
+    return usuario;
+  };
+
+  const register = async (datos: DatosRegistro) => {
+    await apiFetch(
+      "/persona/register",
+      { method: "POST", body: JSON.stringify(datos) },
+      { auth: false },
+    );
   };
 
   const logout = () => {
+    clearSession();
     setUser(null);
-    localStorage.clear();
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

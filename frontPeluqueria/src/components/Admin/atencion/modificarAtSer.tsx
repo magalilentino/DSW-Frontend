@@ -4,35 +4,11 @@ import { useParams, useNavigate } from "react-router-dom";
 import "../../../styles/Admin.css";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface ProdMar {
-  idPM: number;
-  producto: {
-    descripcion: string;
-  };
-  marca: {
-    nombre: string;
-  };
-}
+import type { Categoria, Marca, ProdMar, Tono } from "../../../types/models";
 
 interface ProductoSeleccionado {
   idPM: number;
   cantidad: number;
-}
-
-interface Tono {
-  idTono: number;
-  nombre: string;
-}
-
-interface Marca {
-  idMarca: number;
-  nombre: string;
-}
-
-interface Categoria {
-  idCategoria: number;
-  nombreCategoria: string;
 }
 
 const ModificarAtSer: React.FC = () => {
@@ -52,8 +28,6 @@ const ModificarAtSer: React.FC = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const token = localStorage.getItem("token");
-
   const fetchMarcas = useCallback(async () => {
     try {
       const data = await apiFetch("/marca");
@@ -69,7 +43,7 @@ const ModificarAtSer: React.FC = () => {
     } catch (err) {
       setError("Error al buscar las marcas" + err);
     }
-  }, [token]);
+  }, []);
 
   const fetchCategorias = useCallback(async () => {
     try {
@@ -86,7 +60,7 @@ const ModificarAtSer: React.FC = () => {
     } catch (err) {
       setError("Error al buscar las categorias" + err);
     }
-  }, [token]);
+  }, []);
 
   const fetchProductos = useCallback(async () => {
     const query = new URLSearchParams();
@@ -100,7 +74,7 @@ const ModificarAtSer: React.FC = () => {
     } catch (err) {
       setError("Error al cargar productos disponibles.");
     }
-  }, [filtroMarca, filtroCategoria, token]);
+  }, [filtroMarca, filtroCategoria]);
 
   const fetchTonos = useCallback(async () => {
     try {
@@ -110,7 +84,7 @@ const ModificarAtSer: React.FC = () => {
     } catch (err) {
       setError((prev) => prev + " Error al cargar tonos.");
     }
-  }, [token]);
+  }, []);
 
   const fetchAtencionId = async () => {
     try {

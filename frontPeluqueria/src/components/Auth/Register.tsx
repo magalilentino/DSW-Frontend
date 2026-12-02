@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../../shared/config";
+import { useAuth } from "../general/AuthContext";
 
 interface RegisterProps {
   onToggleMode: () => void;
-}
-
-interface RegisterResponse {
-  message: string;
 }
 
 function Register({ onToggleMode }: RegisterProps) {
@@ -20,6 +16,7 @@ function Register({ onToggleMode }: RegisterProps) {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -27,23 +24,7 @@ function Register({ onToggleMode }: RegisterProps) {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/persona/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dni,
-          clave,
-          nombre,
-          apellido,
-          telefono,
-          email,
-          type: "cliente",
-        }),
-      });
-      const data: RegisterResponse = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Error en el registro");
-      }
+      await register({ dni, clave, nombre, apellido, telefono, email });
 
       alert("Registro exitoso");
       navigate("/auth");

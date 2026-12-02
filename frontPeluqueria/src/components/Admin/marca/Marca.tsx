@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Marca {
-  idMarca: number;
-  nombre: string;
-}
+import type { Marca } from "../../../types/models";
 
 export default function MarcaPage() {
   const [marcas, setMarcas] = useState<Marca[]>([]);

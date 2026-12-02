@@ -2,15 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-export interface ServicioItem {
-  codServicio: number;
-  nombreServicio: string;
-  descripcion: string;
-  cantTurnos: number;
-  precio: number;
-  activo: boolean;
-}
+import type { Servicio } from "../../../types/models";
 
 const formatDuration = (cantTurnos: number): string => {
   const totalMinutes = cantTurnos * 45;
@@ -23,7 +15,7 @@ const formatDuration = (cantTurnos: number): string => {
 };
 
 export default function ServiciosPage() {
-  const [servicios, setServicios] = useState<ServicioItem[]>([]);
+  const [servicios, setServicios] = useState<Servicio[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);

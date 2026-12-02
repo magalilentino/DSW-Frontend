@@ -1,18 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../general/AuthContext";
-import { API_URL } from "../../shared/config";
 
 interface LoginProps {
   onToggleMode: () => void;
-}
-
-interface LoginResponse {
-  message: string;
-  token: string;
-  type: string;
-  nombre: string;
-  idPersona: number;
 }
 
 function Login({ onToggleMode }: LoginProps) {
@@ -28,31 +19,9 @@ function Login({ onToggleMode }: LoginProps) {
     e.preventDefault();
     setError("");
     setLoading(true);
-      try {
-      const res = await fetch(`${API_URL}/persona/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, clave }),
-      });
-      const data: LoginResponse = await res.json();
-      if (!res.ok) {
-        throw new Error(
-          data?.message || `Error ${res.status}: No se pudo iniciar sesión`,
-        );
-      }
-
-      login({
-        token: data.token,
-        type: data.type,
-        nombre: data.nombre,
-        idPersona: data.idPersona,
-      });
-
-      if (data.type === "cliente") {
-        navigate("/");
-      } else if (data.type === "peluquero") {
-        navigate("/admin");
-      }
+    try {
+      const usuario = await login(email, clave);
+      navigate(usuario.type === "peluquero" ? "/admin" : "/");
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);

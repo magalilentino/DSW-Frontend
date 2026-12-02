@@ -3,16 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../styles/perfil.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Persona {
-  idPersona: number;
-  nombre: string;
-  apellido: string;
-  email: string;
-  telefono: string;
-  dni: string;
-  type: "cliente" | "peluquero";
-}
+import type { Persona } from "../../../types/models";
 
 export default function PerfilPeluquero() {
   const { user } = useAuth();

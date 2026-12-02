@@ -3,16 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Categoria {
-  idCategoria: number;
-  nombreCategoria: string;
-  productos: Producto[];
-}
-
-interface Producto {
-  idProducto: number;
-}
+import type { Categoria } from "../../../types/models";
 
 export default function CategoriaPage() {
   const [categorias, setCategorias] = useState<Categoria[]>([]);

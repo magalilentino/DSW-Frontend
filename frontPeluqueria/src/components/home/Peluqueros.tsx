@@ -2,20 +2,10 @@ import Foto3 from "../../assets/foto3.avif";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { apiFetch } from "../../shared/apiFetch.ts";
-
-export interface PeluqueroItem {
-  //tipo de dato que tienen los peluqueros
-  idPersona: number;
-  nombre: string;
-  apellido?: string;
-  email?: string;
-  telefono?: string;
-  //fotoUrl?: string; para ponerle la foto que va de cada peluquero
-  type?: "peluquero" | "cliente";
-}
+import type { Peluquero } from "../../types/models";
 
 export function Estilista() {
-  const [peluqueros, setPeluqueros] = useState<PeluqueroItem[]>([]);
+  const [peluqueros, setPeluqueros] = useState<Peluquero[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

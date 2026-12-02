@@ -4,16 +4,7 @@ import { motion } from "framer-motion";
 import "../../../styles/Admin.css";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Atencion {
-  idAtencion: number;
-  cliente: {
-    nombre: string;
-  };
-  fecha: string;
-  horaInicio: string;
-  horaFin: string;
-}
+import type { Atencion } from "../../../types/models";
 
 export default function AtencionPage() {
   const [atenciones, setAtenciones] = useState<Atencion[]>([]);
@@ -96,7 +87,7 @@ export default function AtencionPage() {
                   >
                     <div className="service-info me-3">
                       <h5>Atención {a.idAtencion}</h5>
-                      <p className="mb-1">Cliente: {a.cliente.nombre}</p>
+                      <p className="mb-1">Cliente: {a.cliente?.nombre}</p>
 
                       <small className="text-muted">
                         {new Date(a.fecha).toLocaleDateString("es-AR")} |{" "}

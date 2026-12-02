@@ -2,15 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../styles/Registros.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Producto {
-  idProducto: number;
-  descripcion: string;
-  activo: boolean;
-  categoria: {
-    nombreCategoria: string;
-  };
-}
+import type { Producto } from "../../../types/models";
 
 export default function ProductoPage() {
   const [productos, setProductos] = useState<Producto[]>([]);

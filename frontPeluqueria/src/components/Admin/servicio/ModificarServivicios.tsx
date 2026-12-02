@@ -2,16 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-export interface ServicioData {
-  codServicio: number;
-  nombreServicio: string;
-  descripcion: string;
-  cantTurnos: number; // Duración en unidades de turno (45 min)
-  precio: number;
-  activo: boolean;
-  requiereTono: boolean;
-}
+import type { Servicio } from "../../../types/models";
 
 // Función auxiliar para formatear la duración
 const formatDuration = (cantTurnos: number): string => {
@@ -27,7 +18,7 @@ const formatDuration = (cantTurnos: number): string => {
 function ModificarServicio() {
   const { codServicio } = useParams<{ codServicio: string }>(); // Obtiene el ID de la URL
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<ServicioData | null>(null);
+  const [formData, setFormData] = useState<Servicio | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +35,7 @@ function ModificarServicio() {
       try {
         const data = await apiFetch(`/servicio/findById/${codServicio}`);
 
-        // 'data.data' contiene el objeto ServicioData
+        // 'data.data' contiene el objeto Servicio
         if (data.data) {
           setFormData(data.data);
         } else {

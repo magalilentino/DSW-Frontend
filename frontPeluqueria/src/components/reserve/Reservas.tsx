@@ -1,23 +1,22 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import type { ServicioItem } from "../home/Servicio";
-import type { PeluqueroItem } from "../home/Peluqueros";
 import { CalendarioDias } from "./Calendar";
 import Foto3 from "../../assets/foto3.avif";
 import { apiFetch } from "../../shared/apiFetch.ts";
+import type { Servicio, Peluquero } from "../../types/models";
 
 interface ReservasProps {
   step: number;
   setStep: React.Dispatch<React.SetStateAction<number>>;
   onNextStep: () => void;
-  servicios: ServicioItem[];
-  serviciosSeleccionados: ServicioItem[];
+  servicios: Servicio[];
+  serviciosSeleccionados: Servicio[];
   setServiciosSeleccionados: React.Dispatch<
-    React.SetStateAction<ServicioItem[]>
+    React.SetStateAction<Servicio[]>
   >;
-  peluqueroSeleccionado: PeluqueroItem | null;
+  peluqueroSeleccionado: Peluquero | null;
   setPeluqueroSeleccionado: React.Dispatch<
-    React.SetStateAction<PeluqueroItem | null>
+    React.SetStateAction<Peluquero | null>
   >;
   setBloquesSeleccionados: React.Dispatch<
     React.SetStateAction<{ inicio: string; fin: string }[]>
@@ -39,7 +38,7 @@ export default function Reservas({
   diaSeleccionado,
   setDiaSeleccionado,
 }: ReservasProps) {
-  const [peluqueros, setPeluqueros] = useState<PeluqueroItem[]>([]);
+  const [peluqueros, setPeluqueros] = useState<Peluquero[]>([]);
   const [bloquesDisponibles, setBloquesDisponibles] = useState<
     { hora_inicio: string; hora_fin: string }[]
   >([]);
@@ -48,7 +47,7 @@ export default function Reservas({
   const [maxPrecio, setMaxPrecio] = useState<number | null>(null);
 
   const [serviciosFiltrados, setServiciosFiltrados] = useState<
-    ServicioItem[]
+    Servicio[]
   >([]);
 
   const [filtroActivo, setFiltroActivo] = useState(false);

@@ -4,14 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { HORARIOS, DIRECCION, GOOGLE_MAPS_LINK } from "./Constants"; //informacion del negocio
 import { apiFetch } from "../../shared/apiFetch.ts";
 import { useAuth } from "../general/AuthContext.tsx";
-
-export interface ServicioItem {
-  //tipo de dato que tiene los servicio
-  codServicio: number;
-  nombreServicio: string;
-  cantTurnos: number;
-  precio: number;
-}
+import type { Servicio } from "../../types/models";
 
 //Sirve para convertir la cantidad de turnos en horas y minutos
 const formatDuration = (cantTurnos: number): string => {
@@ -24,10 +17,10 @@ const formatDuration = (cantTurnos: number): string => {
   return `${minutes} min`;
 };
 
-function Servicio() {
+function ServiciosHome() {
   const { user } = useAuth();
   const [showHorarios, setShowHorarios] = useState(false);
-  const [servicios, setServicios] = useState<ServicioItem[]>([]);
+  const [servicios, setServicios] = useState<Servicio[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -183,4 +176,4 @@ function Servicio() {
   );
 }
 
-export default Servicio;
+export default ServiciosHome;

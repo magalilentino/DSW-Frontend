@@ -3,16 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "../../../styles/Admin.css";
 import { motion } from "framer-motion";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface ProdMar {
-  idPM: number;
-  producto: {
-    descripcion: string;
-  };
-  marca: {
-    nombre: string;
-  };
-}
+import type { ProdMar } from "../../../types/models";
 
 interface FormulaItem {
   idPM: number;

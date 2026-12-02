@@ -1,18 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import type { ServicioItem } from "../home/Servicio.tsx";
-import type { PeluqueroItem } from "../home/Peluqueros.tsx";
 import { apiFetch } from "../../shared/apiFetch.ts";
 import { useAuth } from "../general/AuthContext.tsx";
+import type { Servicio, Peluquero } from "../../types/models";
 
 interface PrecioProps {
-  peluquero: PeluqueroItem | null;
+  peluquero: Peluquero | null;
   bloquesSeleccionados: { inicio: string; fin: string }[];
   onNextStep: () => void;
   step: number;
-  serviciosSeleccionados: ServicioItem[];
+  serviciosSeleccionados: Servicio[];
   setServiciosSeleccionados: React.Dispatch<
-    React.SetStateAction<ServicioItem[]>
+    React.SetStateAction<Servicio[]>
   >;
   diaSeleccionado: string;
   setStep: React.Dispatch<React.SetStateAction<number>>;
@@ -69,7 +68,7 @@ export default function Precio({
   const horas = Math.floor(totalDuracionMin / 60);
   const minutos = totalDuracionMin % 60;
 
-  const onSelectServicio = (servicio: ServicioItem) => {
+  const onSelectServicio = (servicio: Servicio) => {
     setServiciosSeleccionados((prev) =>
       prev.some((s) => s.codServicio === servicio.codServicio)
         ? prev.filter((s) => s.codServicio !== servicio.codServicio)
@@ -103,8 +102,10 @@ export default function Precio({
           setStep(4);
           setShowModal(true);
         } catch (err) {
-          console.error("Error al crear atención:", err);
-          alert("Error al confirmar reserva.");
+          // Muestra el motivo que informa el backend, por ejemplo si el horario
+          // se ocupó mientras el cliente completaba la reserva (409).
+          const motivo = err instanceof Error ? err.message : "";
+          alert(`No se pudo confirmar la reserva. ${motivo}`.trim());
         }
       };
 

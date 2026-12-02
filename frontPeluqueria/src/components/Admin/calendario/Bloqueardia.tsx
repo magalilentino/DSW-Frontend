@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { CalendarioDias } from "../../reserve/Calendar.tsx";
 import { useAuth } from "../../general/AuthContext.tsx";
-import { apiFetch } from "../../../shared/apiFetch.ts";
+import { apiFetch, ApiError } from "../../../shared/apiFetch.ts";
 
 interface BloqueAgenda {
   hora_inicio: string;
@@ -61,7 +61,7 @@ export default function BloquearAgenda() {
     if (!diaSeleccionado || !user?.idPersona) return;
 
     try {
-      const data = await apiFetch("/bloque/bloqueodia", {
+      await apiFetch("/bloque/bloqueodia", {
         method: "POST",
         body: JSON.stringify({
           peluqueroId: user.idPersona,
@@ -71,27 +71,29 @@ export default function BloquearAgenda() {
         }),
       });
 
-      if (data.conflictos && data.conflictos.length > 0) {
-        setConflictos(data.conflictos);
+      setMensaje({
+        texto: "Agenda actualizada correctamente.",
+        tipo: "success",
+      });
 
+      setConflictos([]);
+      setHorariosSeleccionados([]);
+
+      fetchAgenda();
+    } catch (err) {
+      // El backend responde 409 cuando hay turnos en los horarios elegidos y
+      // devuelve en el body cuáles son, para pedir confirmación antes de forzar.
+      if (err instanceof ApiError && err.status === 409 && err.data?.conflictos?.length > 0) {
+        setConflictos(err.data.conflictos);
         setMensaje({
           texto: "Hay clientes citados en esos horarios.",
           tipo: "warning",
         });
-      } else {
-        setMensaje({
-          texto: "Agenda actualizada correctamente.",
-          tipo: "success",
-        });
-
-        setConflictos([]);
-        setHorariosSeleccionados([]);
-
-        fetchAgenda();
+        return;
       }
-    } catch {
+
       setMensaje({
-        texto: "Error al guardar.",
+        texto: err instanceof Error ? err.message : "Error al guardar.",
         tipo: "error",
       });
     }

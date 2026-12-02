@@ -3,37 +3,7 @@ import { apiFetch } from "../shared/apiFetch";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/perfil.css";
-
-interface Persona {
-  idPersona: number;
-  nombre: string;
-  apellido: string;
-  email: string;
-  telefono: string;
-  dni: string;
-  type: "cliente" | "peluquero";
-}
-
-interface Servicio {
-  codServicio: number;
-  nombreServicio: string;
-  descripcion?: string;
-  cantTurnos?: number;
-  precio?: number;
-}
-
-interface AtencionServicio {
-  idAtSer: number;
-  servicio?: Servicio;
-}
-
-interface Atencion {
-  idAtencion: number;
-  fecha: string;
-  estado: "pendiente" | "finalizado" | "cancelado";
-  porcentajeDescuento?: number | null;
-  atencionServicios?: AtencionServicio[];
-}
+import type { Persona, Atencion } from "../types/models";
 
 export default function MiPerfil() {
   const { user } = useAuth();

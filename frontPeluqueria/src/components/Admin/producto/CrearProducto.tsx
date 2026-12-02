@@ -3,16 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import "../../../styles/Admin.css";
 import { apiFetch } from "../../../shared/apiFetch.ts";
-
-interface Marca {
-  idMarca: number;
-  nombre: string;
-}
-
-interface Categoria {
-  idCategoria: number;
-  nombreCategoria: string;
-}
+import type { Categoria, Marca } from "../../../types/models";
 
 export default function CrearProducto() {
   const [descripcion, setDescripcion] = useState("");
@@ -48,14 +39,23 @@ export default function CrearProducto() {
     setSuccess("");
     setLoading(true);
 
+    let idProducto: number;
     try {
       const payload = { descripcion, categoria: categoriaId };
       const data = await apiFetch("/producto", {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      idProducto = data.data.idProducto;
+    } catch (err: any) {
+      setError(err.message);
+      setLoading(false);
+      return;
+    }
 
-      const idProducto = data.data.idProducto;
+    // El producto ya quedó creado: si falla la asociación de marcas, no hay que
+    // reintentar el alta (duplicaría el producto) sino completar las marcas editándolo.
+    try {
       const data2 = await apiFetch(`/prodMar/${idProducto}`,
         {
           method: "POST",
@@ -66,7 +66,11 @@ export default function CrearProducto() {
       setSuccess(data2.message);
       setTimeout(() => navigate("/producto"), 1500);
     } catch (err: any) {
-      setError(err.message);
+      setError(
+        `El producto se creó, pero no se pudieron asociar las marcas (${err.message}). ` +
+          "No lo vuelvas a crear: te llevamos a editarlo para completar las marcas.",
+      );
+      setTimeout(() => navigate(`/producto/actualizar/${idProducto}`), 4000);
     } finally {
       setLoading(false);
     }
