@@ -10,6 +10,30 @@ carpeta `frontPeluqueria/`.
 La documentación del trabajo práctico (propuesta, documentación de la API, evidencia de tests y
 demo en video) está en **[docs/README.md](docs/README.md)**.
 
+## Aplicación desplegada
+
+**Sitio:** https://peluqueria-llcm.vercel.app
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Peluquero | `peluquero@peluqueria.com` | `peluquero123` |
+| Cliente | `cliente@peluqueria.com` | `cliente123` |
+
+También se puede registrar un cliente nuevo desde el sitio. El cliente de prueba ya tiene
+desbloqueado un descuento del 10% para su próximo turno.
+
+La API está en https://peluqeria-backend.onrender.com/api y su documentación (Swagger) en
+https://peluqeria-backend.onrender.com/api/docs.
+
+> El backend usa el plan gratuito de Render, que suspende el servicio después de unos 15 minutos sin
+> uso. El primer ingreso después de eso puede tardar alrededor de un minuto en cargar los datos; los
+> siguientes son inmediatos.
+
+El frontend está desplegado en Vercel (carpeta `frontPeluqueria/`, con `VITE_API_URL` apuntando a la
+API), el backend en Render y la base de datos MySQL en Aiven. El archivo
+[`frontPeluqueria/vercel.json`](frontPeluqueria/vercel.json) hace que todas las rutas carguen la
+aplicación, para que recargar una página interna no dé 404.
+
 ## Tecnologías
 
 | | |
